@@ -95,31 +95,6 @@ class GdsShortCheck(Step):
 
 
 @Step.factory.register()
-class StripNetLabels(Step):
-	"""Remove Magic's internal net-name labels from the shipped GDS.
-
-	See strip_net_labels.py. Runs after every check that reads the GDS, since
-	the short check and LVS rely on those labels; only texts on the drawing
-	datatype of the top cell go, pin labels and shapes stay.
-	"""
-
-	id = "TT.Top.StripNetLabels"
-	name = "Strip internal net labels from the final GDS"
-	inputs = [DesignFormat.GDS]
-	outputs = [DesignFormat.GDS]
-
-	def run(self, state_in, **kwargs):
-		script = os.path.join(os.path.dirname(__file__), 'strip_net_labels.py')
-		gds_out = os.path.join(self.step_dir, f'{self.config["DESIGN_NAME"]}.gds')
-		self.run_subprocess([
-			'klayout', '-b', '-r', script,
-			'-rd', f'gds_in={state_in[DesignFormat.GDS]}',
-			'-rd', f'gds_out={gds_out}',
-		])
-		return {DesignFormat.GDS: Path(gds_out)}, {}
-
-
-@Step.factory.register()
 class OptionalManualMacroPlacement(Odb.ManualMacroPlacement):
 	"""Place all macros present in the synthesized design.
 
@@ -918,7 +893,6 @@ class TopFlow(SequentialFlow):
 		Checker.IllegalOverlap,
 		Netgen.LVS,
 		Checker.LVS,
-		StripNetLabels,
 		AddGLSupplyPorts,
 	]
 

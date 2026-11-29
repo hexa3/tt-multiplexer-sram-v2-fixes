@@ -4,10 +4,14 @@
 #
 # With MAGIC_DEF_LABELS on, Magic's stream-out writes a text for every routed
 # net (`_0137_`, `top_I.branch\[0\].check_mask.block\[1\]...vdpwr`, ...) on
-# the metal *drawing* layers (datatype 0) of the top cell. The flow needs them
-# while it runs: Magic extraction and gds_short_check.py name nets from them,
-# which is how merged nets show up as shorts. In the shipped GDS they are just
-# ~1300 long strings that every viewer draws across the die.
+# the metal *drawing* layers (datatype 0) of the top cell. In the shipped GDS
+# they are ~1300 long strings that every viewer draws across the die.
+#
+# Checks still need them: Magic extraction and gds_short_check.py name the
+# top-level nets (vdpwr, vgnd, ...) from these texts; without them the short
+# check has no supply names to compare and passes trivially. So this is NOT
+# part of the tt_top flow: run it as the very last step on the submission
+# GDS/OAS, after density fill and the final gds_short_check.py.
 #
 # Only texts on datatype 0 of the top cell are removed. Pin labels live on the
 # label datatype (x/10), which is all the GF180 LVS deck reads, and no shape is
