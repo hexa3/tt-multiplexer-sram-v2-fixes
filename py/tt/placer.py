@@ -292,8 +292,16 @@ class ModulePlacer:
 				'name': 'common_sram', 'x': slot['x'], 'y': slot['y'],
 				'width': 4, 'height': 4, 'pg_vdd': False, 'common_sram': True,
 			})
-			mod.placeholder = True
-			self.modules.append(mod)
+			# Only if nothing pre-placed already uses those sites (the formal
+			# test fills the whole grid, the slot included, on purpose).
+			slot_sites = set(self._sites_for_module(mod, mod.pos_x, mod.pos_y))
+			taken = set()
+			for m in self.modules:
+				if (m.pos_x is not None) and (m.pos_y is not None):
+					taken.update(self._sites_for_module(m, m.pos_x, m.pos_y))
+			if not (slot_sites & taken):
+				mod.placeholder = True
+				self.modules.append(mod)
 
 	def save_modules(self, mod_file):
 		data = {
